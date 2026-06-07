@@ -1,0 +1,2955 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Formation – Agents IA avec LM Studio</title>
+    <style>
+      :root {
+        --primary: #1a3a5c;
+        --accent: #0077cc;
+        --accent2: #00b386;
+        --bg: #f4f6fa;
+        --card: #ffffff;
+        --text: #1e2a3a;
+        --muted: #6b7c93;
+        --border: #d1dce8;
+        --code-bg: #1e2a3a;
+        --warning: #f59e0b;
+        --success: #10b981;
+        --tag-bg: #e0f0ff;
+        --tag-text: #0055aa;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      /* NAV */
+      nav {
+        background: var(--primary);
+        color: #fff;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      }
+      nav .logo {
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+      }
+      nav .logo span {
+        color: #4dc8ff;
+      }
+      nav .progress-label {
+        font-size: 0.8rem;
+        color: #a0c4e0;
+      }
+      .progress-bar {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 4px;
+        height: 6px;
+        width: 180px;
+        margin-top: 3px;
+      }
+      .progress-fill {
+        background: var(--accent2);
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.4s;
+      }
+
+      /* SIDEBAR */
+      .layout {
+        display: flex;
+        min-height: calc(100vh - 56px);
+      }
+      aside {
+        width: 260px;
+        background: var(--primary);
+        color: #cde;
+        padding: 20px 0;
+        position: sticky;
+        top: 56px;
+        height: calc(100vh - 56px);
+        overflow-y: auto;
+        flex-shrink: 0;
+      }
+      aside h3 {
+        font-size: 0.7rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #7aaac8;
+        padding: 12px 20px 6px;
+      }
+      aside a {
+        display: block;
+        padding: 9px 20px;
+        font-size: 0.85rem;
+        color: #b0cce4;
+        text-decoration: none;
+        border-left: 3px solid transparent;
+        transition: all 0.2s;
+      }
+      aside a:hover,
+      aside a.active {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border-left-color: var(--accent2);
+      }
+      aside a .num {
+        display: inline-block;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        text-align: center;
+        line-height: 22px;
+        font-size: 0.75rem;
+        margin-right: 8px;
+      }
+      aside a.active .num {
+        background: var(--accent2);
+        color: #fff;
+      }
+
+      /* MAIN */
+      main {
+        flex: 1;
+        padding: 32px 40px;
+        max-width: 920px;
+      }
+      section {
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+      section.active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* HEADINGS */
+      .section-header {
+        margin-bottom: 28px;
+      }
+      .section-header .badge {
+        display: inline-block;
+        background: var(--tag-bg);
+        color: var(--tag-text);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        margin-bottom: 10px;
+        letter-spacing: 0.5px;
+      }
+      h1 {
+        font-size: 1.8rem;
+        color: var(--primary);
+        line-height: 1.3;
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: 1.3rem;
+        color: var(--primary);
+        margin: 28px 0 12px;
+        border-left: 4px solid var(--accent);
+        padding-left: 12px;
+      }
+      h3 {
+        font-size: 1.05rem;
+        color: var(--accent);
+        margin: 20px 0 8px;
+      }
+      p {
+        margin-bottom: 12px;
+      }
+
+      /* CARDS */
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      }
+      .card-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 16px;
+      }
+      .card-grid .card {
+        margin-bottom: 0;
+      }
+      .card.accent-left {
+        border-left: 4px solid var(--accent2);
+      }
+      .card.warning {
+        border-left: 4px solid var(--warning);
+        background: #fffbf0;
+      }
+      .card.success {
+        border-left: 4px solid var(--success);
+        background: #f0fdf8;
+      }
+
+      /* CODE */
+      pre {
+        background: var(--code-bg);
+        color: #e2e8f0;
+        border-radius: 8px;
+        padding: 18px 20px;
+        overflow-x: auto;
+        margin: 14px 0;
+        font-size: 0.82rem;
+        line-height: 1.6;
+      }
+      code {
+        font-family: "Consolas", "Courier New", monospace;
+      }
+      .inline-code {
+        background: #e8f0fb;
+        color: #1a3a5c;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 0.88em;
+      }
+
+      /* TAGS */
+      .tag {
+        display: inline-block;
+        background: var(--tag-bg);
+        color: var(--tag-text);
+        font-size: 0.75rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+        margin: 2px;
+        font-weight: 500;
+      }
+      .tag.green {
+        background: #d1fae5;
+        color: #065f46;
+      }
+      .tag.orange {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .tag.red {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      /* LIST */
+      ul.styled,
+      ol.styled {
+        padding-left: 20px;
+        margin-bottom: 12px;
+      }
+      ul.styled li,
+      ol.styled li {
+        margin-bottom: 8px;
+      }
+      ul.styled li::marker {
+        color: var(--accent);
+      }
+      .check-list {
+        list-style: none;
+        padding: 0;
+      }
+      .check-list li {
+        padding: 6px 0 6px 28px;
+        position: relative;
+        border-bottom: 1px solid var(--border);
+      }
+      .check-list li:last-child {
+        border-bottom: none;
+      }
+      .check-list li::before {
+        content: "✓";
+        position: absolute;
+        left: 0;
+        color: var(--success);
+        font-weight: 700;
+      }
+
+      /* STEPS */
+      .steps {
+        counter-reset: step;
+      }
+      .step {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .step-num {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        margin-top: 2px;
+      }
+      .step-content h4 {
+        font-size: 1rem;
+        color: var(--primary);
+        margin-bottom: 4px;
+      }
+
+      /* TABLE */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 0.88rem;
+      }
+      th {
+        background: var(--primary);
+        color: #fff;
+        padding: 10px 14px;
+        text-align: left;
+      }
+      td {
+        padding: 9px 14px;
+        border-bottom: 1px solid var(--border);
+      }
+      tr:nth-child(even) {
+        background: #f8fafc;
+      }
+
+      /* QUOTE */
+      blockquote {
+        border-left: 4px solid var(--accent2);
+        background: #f0fdf8;
+        padding: 14px 18px;
+        border-radius: 0 8px 8px 0;
+        margin: 16px 0;
+        color: #065f46;
+        font-style: italic;
+      }
+
+      /* DIAGRAM */
+      .flow {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+      }
+      .flow-box {
+        background: var(--primary);
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 0.85rem;
+        text-align: center;
+        min-width: 110px;
+      }
+      .flow-box.light {
+        background: var(--card);
+        color: var(--primary);
+        border: 2px solid var(--accent);
+      }
+      .flow-box.green {
+        background: #059669;
+      }
+      .flow-arrow {
+        font-size: 1.2rem;
+        color: var(--muted);
+      }
+
+      /* NAV BUTTONS */
+      .nav-btns {
+        display: flex;
+        gap: 12px;
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+      .btn {
+        padding: 10px 24px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #005fa3;
+      }
+      .btn-outline {
+        background: transparent;
+        border: 2px solid var(--border);
+        color: var(--text);
+      }
+      .btn-outline:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      /* HIGHLIGHT BOX */
+      .highlight {
+        background: linear-gradient(135deg, #e0f0ff, #d1fae5);
+        border-radius: 10px;
+        padding: 18px 22px;
+        margin: 16px 0;
+        border: 1px solid #a7d8f0;
+      }
+      .highlight strong {
+        color: var(--primary);
+      }
+
+      /* PERSONA */
+      .persona {
+        background: var(--card);
+        border-radius: 10px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        margin-bottom: 16px;
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .persona-icon {
+        font-size: 2.5rem;
+        flex-shrink: 0;
+      }
+      .persona-info h4 {
+        color: var(--primary);
+        margin-bottom: 4px;
+      }
+
+      @media (max-width: 768px) {
+        aside {
+          display: none;
+        }
+        main {
+          padding: 20px 16px;
+        }
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="logo">🤖 Formation <span>Agents IA</span> — LM Studio</div>
+      <div>
+        <div class="progress-label" id="progress-label">Module 1 / 7</div>
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            id="progress-fill"
+            style="width: 14%"
+          ></div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="layout">
+      <aside>
+        <h3>Sommaire</h3>
+        <a href="#" class="active" onclick="goTo(0)" id="nav0"
+          ><span class="num">1</span>Introduction & Objectifs</a
+        >
+        <a href="#" onclick="goTo(1)" id="nav1"
+          ><span class="num">2</span>C'est quoi un Agent IA ?</a
+        >
+        <a href="#" onclick="goTo(2)" id="nav2"
+          ><span class="num">3</span>LM Studio – Prise en main</a
+        >
+        <a href="#" onclick="goTo(3)" id="nav3"
+          ><span class="num">4</span>Construire l'agent pas à pas</a
+        >
+        <a href="#" onclick="goTo(4)" id="nav4"
+          ><span class="num">5</span>Cas pratique – Torpier IT</a
+        >
+        <a href="#" onclick="goTo(5)" id="nav5"
+          ><span class="num">6</span>Bonnes pratiques & Sécurité</a
+        >
+        <a href="#" onclick="goTo(6)" id="nav6"
+          ><span class="num">7</span>Ressources & Conclusion</a
+        >
+      </aside>
+
+      <main>
+        <!-- ===== MODULE 1 ===== -->
+        <section class="active" id="s0">
+          <div class="section-header">
+            <span class="badge">MODULE 1</span>
+            <h1>
+              Formation : Construire des Agents IA Spécialisés avec LM Studio
+            </h1>
+            <p style="color: var(--muted); font-size: 0.9rem">
+              Support de formation interne · Niveau : Tous niveaux · Durée : ~3h
+            </p>
+          </div>
+
+          <div class="highlight">
+            <strong>🎯 Objectif de la formation :</strong> À l'issue de cette
+            session, vous serez capable de créer un agent IA spécialisé qui aide
+            les <strong>managers commerciaux</strong> à identifier, filtrer et
+            proposer des missions pour les consultants IT de l'entreprise —
+            entièrement en local, sans cloud, sans coût d'API.
+          </div>
+
+          <h2>À qui s'adresse cette formation ?</h2>
+          <div class="card-grid">
+            <div class="card accent-left">
+              <h3>👶 Débutants complets</h3>
+              <p>
+                Vous n'avez jamais utilisé d'IA en dehors de ChatGPT. Cette
+                formation part de zéro et explique chaque concept avec des
+                analogies simples.
+              </p>
+              <span class="tag green">Pas de code requis</span>
+            </div>
+            <div class="card accent-left">
+              <h3>🧑‍💻 Profils techniques</h3>
+              <p>
+                Vous êtes développeur, sysadmin ou data. Vous trouverez les
+                détails techniques, les extraits de code Python et les API dans
+                les modules avancés.
+              </p>
+              <span class="tag">Python requis</span>
+            </div>
+          </div>
+
+          <h2>Ce que vous allez créer</h2>
+          <div class="persona">
+            <div class="persona-icon">💼</div>
+            <div class="persona-info">
+              <h4>L'agent "MissionFinder IT"</h4>
+              <p>
+                Un assistant IA spécialisé que les managers commerciaux pourront
+                interroger en langage naturel pour trouver les consultants
+                disponibles correspondant à un besoin client, générer un pitch
+                de profil, et préparer une proposition commerciale.
+              </p>
+              <span class="tag green">100% local</span>
+              <span class="tag">Données confidentielles protégées</span>
+              <span class="tag orange">Personnalisable</span>
+            </div>
+          </div>
+
+          <h2>Programme de la formation</h2>
+          <table>
+            <tr>
+              <th>#</th>
+              <th>Module</th>
+              <th>Contenu clé</th>
+              <th>Durée</th>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>Introduction & Objectifs</td>
+              <td>Contexte, personas, architecture</td>
+              <td>15 min</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>C'est quoi un agent IA ?</td>
+              <td>LLM, agent, outils, mémoire</td>
+              <td>25 min</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>LM Studio – Prise en main</td>
+              <td>Installation, modèles, interface</td>
+              <td>30 min</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Construire l'agent pas à pas</td>
+              <td>System prompt, outils, boucle agent</td>
+              <td>60 min</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Cas pratique – Torpier IT</td>
+              <td>Demo complète, tests, itérations</td>
+              <td>45 min</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>Bonnes pratiques & Sécurité</td>
+              <td>Données, limites, gouvernance</td>
+              <td>20 min</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Ressources & Conclusion</td>
+              <td>Docs, prochaines étapes</td>
+              <td>10 min</td>
+            </tr>
+          </table>
+
+          <div class="card warning">
+            <strong>⚠️ Prérequis techniques :</strong> Un PC avec minimum
+            <strong>16 Go de RAM</strong> (idéal : 32 Go), Windows 10/11, macOS
+            ou Linux. Un GPU est un plus mais pas obligatoire. Python 3.10+ pour
+            les modules avancés.
+          </div>
+
+          <div class="nav-btns">
+            <button class="btn btn-outline" disabled>← Précédent</button>
+            <button class="btn btn-primary" onclick="goTo(1)">
+              Module suivant →
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== MODULE 2 ===== -->
+        <section id="s1">
+          <div class="section-header">
+            <span class="badge">MODULE 2</span>
+            <h1>C'est quoi un Agent IA ?</h1>
+          </div>
+
+          <blockquote>
+            « Un agent IA, c'est un assistant intelligent qui ne se contente pas
+            de répondre — il <strong>agit</strong>, <strong>planifie</strong> et
+            <strong>utilise des outils</strong> pour accomplir une tâche. »
+          </blockquote>
+
+          <h2>LLM vs Agent : la différence en une image</h2>
+          <div class="card-grid">
+            <div class="card">
+              <h3>🤖 LLM classique (ex. ChatGPT)</h3>
+              <p>
+                <strong>Analogie :</strong> Un expert qui répond à vos questions
+                depuis sa mémoire, mais ne peut pas ouvrir un fichier, appeler
+                quelqu'un ou chercher dans votre base de données.
+              </p>
+              <ul class="styled">
+                <li>Reçoit une question</li>
+                <li>Génère une réponse</li>
+                <li>S'arrête là</li>
+              </ul>
+              <span class="tag orange">Passif</span>
+            </div>
+            <div class="card">
+              <h3>⚡ Agent IA</h3>
+              <p>
+                <strong>Analogie :</strong> Un chef de projet qui reçoit une
+                mission, découpe les tâches, consulte des documents, envoie des
+                requêtes et produit un livrable complet.
+              </p>
+              <ul class="styled">
+                <li>Reçoit un objectif</li>
+                <li>Planifie les étapes</li>
+                <li>Utilise des outils (fichiers, API, calculs...)</li>
+                <li>Boucle jusqu'au résultat</li>
+              </ul>
+              <span class="tag green">Actif & Autonome</span>
+            </div>
+          </div>
+
+          <h2>Les 4 composants d'un agent IA</h2>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">🧠</div>
+              <div class="step-content">
+                <h4>Le Cerveau (LLM)</h4>
+                <p>
+                  C'est le modèle de langage (ex. Llama 3, Mistral). Il comprend
+                  les instructions, raisonne et génère les réponses. C'est le
+                  moteur de l'agent. Dans LM Studio, il tourne
+                  <strong>entièrement sur votre machine</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">📋</div>
+              <div class="step-content">
+                <h4>Le System Prompt (Identité)</h4>
+                <p>
+                  Un texte d'instruction initial qui définit
+                  <strong>qui est l'agent</strong>,
+                  <strong>ce qu'il sait</strong> et
+                  <strong>comment il doit se comporter</strong>. C'est là que
+                  vous personnalisez l'agent pour votre métier.
+                </p>
+                <p>
+                  <span class="inline-code"
+                    >Exemple : "Tu es un assistant spécialisé en placement de
+                    consultants IT..."</span
+                  >
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">🔧</div>
+              <div class="step-content">
+                <h4>Les Outils (Tools)</h4>
+                <p>
+                  Des fonctions que l'agent peut appeler : lire un fichier CSV
+                  de consultants, faire un calcul de TJM, chercher dans une base
+                  de compétences, etc. Le modèle
+                  <strong>décide seul</strong> quel outil utiliser et quand.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">💾</div>
+              <div class="step-content">
+                <h4>La Mémoire (Contexte)</h4>
+                <p>
+                  L'historique de la conversation. L'agent se souvient de ce qui
+                  a été dit dans la session pour des réponses cohérentes. On
+                  peut aussi lui injecter des documents (RAG) pour qu'il "sache"
+                  ce qu'il y a dedans.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h2>Cycle de fonctionnement d'un agent</h2>
+          <div class="flow">
+            <div class="flow-box">📥 Requête utilisateur</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box light">🧠 LLM analyse & planifie</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box light">🔧 Appel d'outil (si besoin)</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box light">📊 Résultat de l'outil</div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-box green">✅ Réponse finale</div>
+          </div>
+          <p style="color: var(--muted); font-size: 0.85rem">
+            Ce cycle peut se répéter plusieurs fois avant d'obtenir la réponse
+            finale — c'est la "boucle agentique".
+          </p>
+
+          <h2>Pourquoi LM Studio et pas ChatGPT ?</h2>
+          <table>
+            <tr>
+              <th>Critère</th>
+              <th>ChatGPT (cloud)</th>
+              <th>LM Studio (local)</th>
+            </tr>
+            <tr>
+              <td>Données confidentielles</td>
+              <td><span class="tag red">Envoyées sur internet</span></td>
+              <td><span class="tag green">Restent sur la machine</span></td>
+            </tr>
+            <tr>
+              <td>Coût d'utilisation</td>
+              <td><span class="tag orange">Abonnement / tokens</span></td>
+              <td><span class="tag green">Gratuit après install</span></td>
+            </tr>
+            <tr>
+              <td>Personnalisation</td>
+              <td>Limitée</td>
+              <td><span class="tag green">Totale</span></td>
+            </tr>
+            <tr>
+              <td>Disponibilité hors-ligne</td>
+              <td><span class="tag red">Non</span></td>
+              <td><span class="tag green">Oui</span></td>
+            </tr>
+            <tr>
+              <td>Puissance du modèle</td>
+              <td>Très élevée (GPT-4)</td>
+              <td>Bonne (selon PC)</td>
+            </tr>
+          </table>
+
+          <div class="nav-btns">
+            <button class="btn btn-outline" onclick="goTo(0)">
+              ← Précédent
+            </button>
+            <button class="btn btn-primary" onclick="goTo(2)">
+              Module suivant →
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== MODULE 3 ===== -->
+        <section id="s2">
+          <div class="section-header">
+            <span class="badge">MODULE 3</span>
+            <h1>LM Studio – Installation & Prise en main</h1>
+          </div>
+
+          <div class="card success">
+            <strong>✅ Point clé :</strong> LM Studio s'installe comme n'importe
+            quelle application de bureau — pas de ligne de commande, pas de
+            configuration complexe. Tout se fait via une interface graphique
+            intuitive.
+          </div>
+
+          <h2>Étape 1 — Télécharger et installer LM Studio</h2>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Télécharger l'application</h4>
+                <p>
+                  Rendez-vous sur <strong>lmstudio.ai</strong> et téléchargez la
+                  version pour votre OS (Windows, macOS, Linux). L'installation
+                  se fait en quelques clics, sans dépendances manuelles.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Choisir un dossier de stockage</h4>
+                <p>
+                  Au premier lancement, LM Studio vous demande où stocker vos
+                  modèles IA. Choisissez un disque avec
+                  <strong>au moins 20 Go libres</strong> (les modèles sont
+                  volumineux).
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>Télécharger un modèle</h4>
+                <p>
+                  Allez dans l'onglet <span class="inline-code">Discover</span>,
+                  cherchez un modèle et cliquez sur <strong>Download</strong>.
+                  Pour débuter, nous recommandons :
+                </p>
+                <ul class="styled">
+                  <li>
+                    <strong>Llama 3.2 3B</strong> — léger, rapide, idéal pour
+                    les machines 8-16 Go RAM
+                  </li>
+                  <li>
+                    <strong>Mistral 7B Instruct</strong> — bon équilibre
+                    qualité/vitesse, recommandé pour cette formation
+                  </li>
+                  <li>
+                    <strong>Llama 3.1 8B Instruct</strong> — meilleure qualité,
+                    nécessite 16+ Go RAM
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <h4>Charger le modèle</h4>
+                <p>
+                  Une fois téléchargé, allez dans l'onglet
+                  <span class="inline-code">Chat</span>, sélectionnez votre
+                  modèle en haut et cliquez sur <strong>Load</strong>. Le modèle
+                  est maintenant prêt en mémoire.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h2>Interface LM Studio — Les zones clés</h2>
+          <div class="card-grid">
+            <div class="card">
+              <h3>💬 Chat</h3>
+              <p>
+                L'interface de conversation principale. Vous pouvez discuter
+                avec le modèle, uploader des documents (PDF, TXT) et tester
+                votre system prompt.
+              </p>
+            </div>
+            <div class="card">
+              <h3>🔍 Discover</h3>
+              <p>
+                Catalogue de tous les modèles open-source disponibles. Filtrez
+                par taille (paramètres) et capacités (instruct, code,
+                vision...).
+              </p>
+            </div>
+            <div class="card">
+              <h3>🖥️ Local Server</h3>
+              <p>
+                Démarre un serveur API local sur
+                <span class="inline-code">http://localhost:1234</span>.
+                Compatible OpenAI API — vos scripts Python peuvent l'interroger
+                directement.
+              </p>
+            </div>
+            <div class="card">
+              <h3>⚙️ Settings du Chat</h3>
+              <p>
+                Température, longueur max de réponse, system prompt. C'est ici
+                que vous configurez le comportement de l'agent.
+              </p>
+            </div>
+          </div>
+
+          <h2>Tester votre modèle — Premier essai</h2>
+          <p>
+            Une fois le modèle chargé, posez cette question dans le chat pour
+            tester :
+          </p>
+          <pre><code>Tu es un assistant commercial spécialisé IT.
+Présente-toi en 3 phrases et explique comment tu peux
+m'aider à trouver des consultants pour une mission Java/Spring Boot.</code></pre>
+          <p>
+            Si le modèle répond de manière cohérente et dans le contexte IT,
+            votre installation est fonctionnelle ✅
+          </p>
+
+          <h2>Activer le serveur local (pour les profils techniques)</h2>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Aller dans l'onglet "Local Server"</h4>
+                <p>
+                  Cliquez sur <strong>Start Server</strong>. LM Studio démarre
+                  sur le port 1234 par défaut.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Vérifier que le serveur tourne</h4>
+                <p>
+                  Ouvrez votre navigateur et accédez à
+                  <span class="inline-code"
+                    >http://localhost:1234/v1/models</span
+                  >. Vous devriez voir votre modèle listé en JSON.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="nav-btns">
+            <button class="btn btn-outline" onclick="goTo(1)">
+              ← Précédent
+            </button>
+            <button class="btn btn-primary" onclick="goTo(3)">
+              Module suivant →
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== MODULE 4 ===== -->
+        <section id="s3">
+          <div class="section-header">
+            <span class="badge">MODULE 4</span>
+            <h1>Construire l'Agent pas à pas</h1>
+          </div>
+
+          <p>
+            Dans ce module, on construit notre agent
+            <strong>MissionFinder IT</strong> de A à Z. On commence par
+            l'installation complète et la configuration optimale du serveur,
+            puis on passe à la construction de l'agent.
+          </p>
+
+          <!-- ══════════════════════════════════════════ -->
+          <h2>ÉTAPE 0 — Installer LM Studio & configurer le serveur</h2>
+          <!-- ══════════════════════════════════════════ -->
+
+          <div class="card warning">
+            <strong>⚠️ À faire avant tout :</strong> Cette étape est
+            indispensable même si vous avez déjà LM Studio. Le choix du bon
+            modèle et la configuration du serveur sont critiques pour que
+            MissionFinder fonctionne correctement.
+          </div>
+
+          <h3>0.1 — Installation de LM Studio</h3>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Télécharger LM Studio</h4>
+                <p>
+                  Rendez-vous sur <strong>lmstudio.ai</strong>. Le site détecte
+                  automatiquement votre OS et propose la bonne version.
+                  Téléchargez l'installeur (moins de 300 Mo).
+                </p>
+                <ul class="styled">
+                  <li>
+                    <strong>Windows :</strong>
+                    <span class="inline-code">LM-Studio-Setup.exe</span> →
+                    double-clic → suivant → terminer
+                  </li>
+                  <li>
+                    <strong>macOS :</strong>
+                    <span class="inline-code">LM-Studio.dmg</span> → glisser
+                    dans Applications
+                  </li>
+                  <li>
+                    <strong>Linux :</strong>
+                    <span class="inline-code">LMStudio.AppImage</span> →
+                    <span class="inline-code">chmod +x</span> →
+                    <span class="inline-code">./LMStudio.AppImage</span>
+                  </li>
+                </ul>
+                <p>
+                  Pas de dépendances CUDA, pas de ligne de commande, pas de
+                  GitHub à cloner. C'est une installation classique.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Premier lancement — choisir le dossier de stockage</h4>
+                <p>
+                  Au premier démarrage, LM Studio demande où stocker les
+                  modèles. Choisissez un disque avec
+                  <strong>au moins 20 Go libres</strong>. Évitez le disque
+                  système si possible (les modèles sont volumineux : 4 à 8 Go
+                  chacun).
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>Activer le mode Developer (optionnel mais recommandé)</h4>
+                <p>
+                  Allez dans <span class="inline-code">Settings</span> (icône
+                  engrenage en bas à gauche) → section
+                  <strong>Developer</strong> → activez le toggle
+                  <strong>Developer Mode</strong>. Cela débloque les paramètres
+                  avancés du serveur et les logs de débogage.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3>0.2 — Choisir le meilleur modèle pour MissionFinder IT</h3>
+          <p>
+            Tous les modèles ne se valent pas pour un agent avec outils.
+            MissionFinder a besoin d'un modèle qui excelle à deux choses :
+            <strong>suivre des instructions précises</strong> (system prompt
+            métier) et <strong>appeler des outils</strong> (tool calling). Voici
+            le comparatif pour notre cas d'usage :
+          </p>
+
+          <table>
+            <tr>
+              <th>Modèle</th>
+              <th>RAM requise</th>
+              <th>Tool Calling</th>
+              <th>Qualité FR</th>
+              <th>Vitesse</th>
+              <th>Recommandation</th>
+            </tr>
+            <tr>
+              <td><strong>Qwen3.5 4B (Q4_K_M)</strong></td>
+              <td>~5 Go</td>
+              <td><span class="tag green">97.5% ✅</span></td>
+              <td>Très bonne</td>
+              <td>Rapide</td>
+              <td>
+                <span class="tag green">⭐ Meilleur choix 8-16 Go RAM</span>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Qwen2.5 7B Instruct (Q4_K_M)</strong></td>
+              <td>~6 Go</td>
+              <td><span class="tag green">Excellente ✅</span></td>
+              <td>Excellente</td>
+              <td>Bon</td>
+              <td>
+                <span class="tag green">⭐ Recommandé officiel LM Studio</span>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Mistral 7B Instruct (Q4_K_M)</strong></td>
+              <td>~5.5 Go</td>
+              <td><span class="tag orange">Correcte</span></td>
+              <td>Bonne</td>
+              <td>Bon</td>
+              <td><span class="tag">Alternative solide</span></td>
+            </tr>
+            <tr>
+              <td><strong>Llama 3.1 8B Instruct (Q4_K_M)</strong></td>
+              <td>~6.5 Go</td>
+              <td><span class="tag orange">Bonne</span></td>
+              <td>Bonne</td>
+              <td>Moyen</td>
+              <td><span class="tag">16 Go RAM min.</span></td>
+            </tr>
+            <tr>
+              <td><strong>Llama 3.2 3B (Q4_K_M)</strong></td>
+              <td>~3 Go</td>
+              <td><span class="tag orange">Limitée</span></td>
+              <td>Correcte</td>
+              <td>Très rapide</td>
+              <td><span class="tag orange">8 Go RAM seulement</span></td>
+            </tr>
+          </table>
+
+          <div class="card success">
+            <strong>✅ Notre choix pour MissionFinder IT :</strong><br />
+            — <strong>Machine ≥ 16 Go RAM :</strong>
+            <span class="inline-code">Qwen2.5 7B Instruct Q4_K_M</span> —
+            meilleur équilibre qualité / tool calling / français<br />
+            — <strong>Machine 8 Go RAM :</strong>
+            <span class="inline-code">Qwen3.5 4B Q4_K_M</span> — champion du
+            tool calling en catégorie légère<br />
+            Les modèles Qwen ont le badge <strong>🔨 (hammer)</strong> dans LM
+            Studio = support natif du tool calling.
+          </div>
+
+          <div class="card">
+            <h3>📖 Comprendre la quantification (Q4, Q5, Q8…)</h3>
+            <p>
+              Les modèles GGUF existent en plusieurs niveaux de compression.
+              Plus le chiffre est bas, moins de RAM consommée — mais légère
+              perte de qualité :
+            </p>
+            <ul class="styled">
+              <li>
+                <strong>Q4_K_M</strong> — Meilleur compromis qualité/RAM. C'est
+                ce qu'on utilise pour MissionFinder.
+              </li>
+              <li>
+                <strong>Q5_K_M</strong> — Un peu plus lourd, qualité légèrement
+                supérieure. Si vous avez de la RAM.
+              </li>
+              <li>
+                <strong>Q8_0</strong> — Presque identique au modèle original.
+                Nécessite beaucoup de RAM.
+              </li>
+            </ul>
+            <p>
+              <span class="inline-code"
+                >En cas de doute → choisissez toujours Q4_K_M ou Q5_K_M.</span
+              >
+            </p>
+          </div>
+
+          <h3>0.3 — Télécharger le modèle dans LM Studio</h3>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Ouvrir l'onglet Discover</h4>
+                <p>
+                  Cliquez sur l'icône loupe 🔍 dans le menu gauche. LM Studio
+                  affiche le catalogue de modèles depuis Hugging Face.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Rechercher le modèle</h4>
+                <p>
+                  Tapez
+                  <span class="inline-code">Qwen2.5 7B Instruct</span> dans la
+                  barre de recherche. LM Studio affiche automatiquement les
+                  versions compatibles avec votre machine (en vert = compatible,
+                  en rouge = insuffisant).
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>Sélectionner la bonne variante et télécharger</h4>
+                <p>
+                  Choisissez la version <strong>Q4_K_M</strong> et cliquez sur
+                  <strong>Download</strong>. Le téléchargement prend 5 à 15
+                  minutes selon votre connexion. Le modèle s'installe
+                  automatiquement.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <h4>Charger le modèle en mémoire</h4>
+                <p>
+                  Allez dans l'onglet <span class="inline-code">Chat</span>,
+                  cliquez sur le sélecteur de modèle en haut et choisissez votre
+                  Qwen. Cliquez sur <strong>Load</strong>. Une barre de
+                  progression s'affiche — 30 secondes à 2 minutes selon votre
+                  machine.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3>0.4 — Configurer les paramètres optimaux pour MissionFinder</h3>
+          <p>
+            Dans le panneau droit de l'onglet Chat (ou dans les settings du
+            serveur), réglez ces paramètres :
+          </p>
+
+          <table>
+            <tr>
+              <th>Paramètre</th>
+              <th>Valeur recommandée pour MissionFinder</th>
+              <th>Pourquoi ?</th>
+            </tr>
+            <tr>
+              <td><strong>Temperature</strong></td>
+              <td><span class="inline-code">0.2 – 0.3</span></td>
+              <td>
+                L'agent doit être précis et factuel, pas créatif. Une valeur
+                basse évite les hallucinations sur les données consultants.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Context Length</strong></td>
+              <td><span class="inline-code">4096 – 8192 tokens</span></td>
+              <td>
+                Assez pour contenir le system prompt + la liste des consultants
+                + plusieurs échanges. 4096 suffit pour débuter.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Max Tokens (réponse)</strong></td>
+              <td><span class="inline-code">1024 – 2048</span></td>
+              <td>
+                Permet des réponses longues (tableaux, fiches, mails) sans être
+                coupées.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Top-P</strong></td>
+              <td><span class="inline-code">0.9</span></td>
+              <td>
+                Valeur par défaut correcte. Ne pas toucher pour commencer.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Repeat Penalty</strong></td>
+              <td><span class="inline-code">1.1</span></td>
+              <td>
+                Évite les répétitions dans les longs tableaux ou fiches
+                générées.
+              </td>
+            </tr>
+          </table>
+
+          <div class="card">
+            <p>
+              💡 <strong>Astuce :</strong> Dans LM Studio, vous pouvez modifier
+              temperature, context length et max tokens depuis le panneau
+              latéral droit <strong>sans recharger le modèle</strong>. Les
+              changements prennent effet au prochain message.
+            </p>
+          </div>
+
+          <h3>0.5 — Démarrer et configurer le serveur local</h3>
+          <p>
+            Pour les profils techniques (approche Python), le serveur local
+            transforme LM Studio en API compatible OpenAI. Voici comment le
+            démarrer correctement :
+          </p>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Aller dans l'onglet Developer / Local Server</h4>
+                <p>
+                  Cliquez sur l'icône
+                  <span class="inline-code">&lt;/&gt;</span> ou Developer dans
+                  le menu gauche. Si vous ne la voyez pas, activez d'abord le
+                  Developer Mode dans Settings.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Sélectionner le modèle à exposer</h4>
+                <p>
+                  Dans le panneau serveur, choisissez votre modèle Qwen2.5 7B
+                  dans le menu déroulant. C'est ce modèle que votre script
+                  Python interrogera.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>Cliquer sur "Start Server"</h4>
+                <p>
+                  Le serveur démarre sur
+                  <span class="inline-code">http://localhost:1234</span> par
+                  défaut. Vous verrez le statut passer en vert :
+                  <strong>Server running</strong>.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <h4>Vérifier que tout fonctionne</h4>
+                <p>Ouvrez votre navigateur et accédez à :</p>
+                <pre><code>http://localhost:1234/v1/models</code></pre>
+                <p>
+                  Vous devez voir une réponse JSON listant votre modèle. Si
+                  c'est le cas :
+                  <span class="tag green">✅ Serveur opérationnel</span>
+                </p>
+                <p>
+                  Si erreur de connexion : vérifiez que le port 1234 n'est pas
+                  bloqué par votre pare-feu, ou changez le port dans les
+                  settings du serveur.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card accent-left">
+            <h3>🔌 Ce que ce serveur vous donne</h3>
+            <ul class="styled">
+              <li>
+                <span class="inline-code"
+                  >http://localhost:1234/v1/chat/completions</span
+                >
+                — endpoint principal (compatible OpenAI SDK)
+              </li>
+              <li>
+                <span class="inline-code">http://localhost:1234/v1/models</span>
+                — liste des modèles chargés
+              </li>
+              <li>
+                <span class="inline-code"
+                  >http://localhost:1234/v1/responses</span
+                >
+                — endpoint avancé pour agents multi-tours (LM Studio 0.3.29+)
+              </li>
+            </ul>
+            <p>
+              Tout outil ou script utilisant l'API OpenAI fonctionne sans
+              modification — il suffit de changer l'URL de base et de mettre
+              <span class="inline-code">api_key="lm-studio"</span> (valeur
+              fictive, non vérifiée).
+            </p>
+          </div>
+
+          <h3>0.6 — Récapitulatif visuel : de l'installation à l'agent</h3>
+          <div
+            class="flow"
+            style="flex-direction: column; align-items: flex-start; gap: 4px"
+          >
+            <div
+              style="display: flex; align-items: center; gap: 8px; width: 100%"
+            >
+              <div class="flow-box" style="min-width: 200px">
+                ① Installer LM Studio
+              </div>
+              <div class="flow-arrow">→</div>
+              <span style="font-size: 0.85rem; color: var(--muted)"
+                >Télécharger depuis lmstudio.ai, installation standard</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                padding-left: 20px;
+              "
+            >
+              <div
+                style="
+                  width: 2px;
+                  height: 20px;
+                  background: var(--border);
+                  margin-left: 99px;
+                "
+              ></div>
+            </div>
+            <div
+              style="display: flex; align-items: center; gap: 8px; width: 100%"
+            >
+              <div class="flow-box" style="min-width: 200px">
+                ② Télécharger Qwen2.5 7B
+              </div>
+              <div class="flow-arrow">→</div>
+              <span style="font-size: 0.85rem; color: var(--muted)"
+                >Onglet Discover → Q4_K_M → Download</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                padding-left: 20px;
+              "
+            >
+              <div
+                style="
+                  width: 2px;
+                  height: 20px;
+                  background: var(--border);
+                  margin-left: 99px;
+                "
+              ></div>
+            </div>
+            <div
+              style="display: flex; align-items: center; gap: 8px; width: 100%"
+            >
+              <div class="flow-box" style="min-width: 200px">
+                ③ Configurer les paramètres
+              </div>
+              <div class="flow-arrow">→</div>
+              <span style="font-size: 0.85rem; color: var(--muted)"
+                >Temp: 0.2, Context: 4096, Max tokens: 1024</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                padding-left: 20px;
+              "
+            >
+              <div
+                style="
+                  width: 2px;
+                  height: 20px;
+                  background: var(--border);
+                  margin-left: 99px;
+                "
+              ></div>
+            </div>
+            <div
+              style="display: flex; align-items: center; gap: 8px; width: 100%"
+            >
+              <div class="flow-box" style="min-width: 200px">
+                ④ Démarrer le serveur local
+              </div>
+              <div class="flow-arrow">→</div>
+              <span style="font-size: 0.85rem; color: var(--muted)"
+                >Onglet Developer → Start Server → localhost:1234</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                width: 100%;
+                padding-left: 20px;
+              "
+            >
+              <div
+                style="
+                  width: 2px;
+                  height: 20px;
+                  background: var(--border);
+                  margin-left: 99px;
+                "
+              ></div>
+            </div>
+            <div
+              style="display: flex; align-items: center; gap: 8px; width: 100%"
+            >
+              <div class="flow-box green" style="min-width: 200px">
+                ⑤ Construire MissionFinder ✅
+              </div>
+              <div class="flow-arrow">→</div>
+              <span style="font-size: 0.85rem; color: var(--muted)"
+                >System prompt + données + outils (voir ci-dessous)</span
+              >
+            </div>
+          </div>
+
+          <div
+            style="
+              margin: 24px 0;
+              border-top: 2px dashed var(--border);
+              padding-top: 24px;
+            "
+          >
+            <h2>ÉTAPE 0.7 — Manipuler les datasets avec Hugging Face</h2>
+          </div>
+
+          <p>
+            Avant de construire l'agent, il faut comprendre comment
+            <strong>préparer et gérer vos données</strong>. Hugging Face n'est
+            pas seulement un dépôt de modèles — c'est aussi une plateforme pour
+            créer, nettoyer, transformer et partager des datasets. C'est ici que
+            vous allez stocker et structurer votre base de consultants pour
+            MissionFinder.
+          </p>
+
+          <div class="highlight">
+            <strong>🎯 Objectif de cette section :</strong> Créer un dataset de
+            consultants IT sur Hugging Face, le nettoyer, le transformer, puis
+            l'utiliser dans MissionFinder — étape par étape.
+          </div>
+
+          <h3>A — C'est quoi un dataset Hugging Face ?</h3>
+          <div class="card-grid">
+            <div class="card">
+              <h3>📦 Dataset = base de données structurée</h3>
+              <p>
+                Un dataset Hugging Face, c'est un ensemble de données organisé
+                en <strong>colonnes et lignes</strong>, comme un tableau Excel,
+                mais optimisé pour l'IA. Il peut contenir du texte, des
+                chiffres, des images, des PDFs...
+              </p>
+              <p>
+                <strong>Format natif :</strong> Apache Arrow (ultra-rapide) ou
+                Parquet. Vous pouvez aussi charger des CSV, JSON, Excel.
+              </p>
+            </div>
+            <div class="card">
+              <h3>🌐 Le Hub Hugging Face</h3>
+              <p>
+                Le Hub est une bibliothèque en ligne de
+                <strong>plus de 200 000 datasets publics</strong>. Vous pouvez
+                aussi y publier vos propres datasets — en public (partagé) ou en
+                <strong>privé</strong> (accessible uniquement à votre équipe).
+              </p>
+              <p>
+                URL : <span class="inline-code">huggingface.co/datasets</span>
+              </p>
+            </div>
+          </div>
+
+          <h3>B — Installation des bibliothèques nécessaires</h3>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Installer les dépendances Python</h4>
+                <pre><code>pip install datasets huggingface_hub pandas</code></pre>
+                <p>Trois bibliothèques :</p>
+                <ul class="styled">
+                  <li>
+                    <span class="inline-code">datasets</span> — la bibliothèque
+                    principale Hugging Face pour manipuler les données
+                  </li>
+                  <li>
+                    <span class="inline-code">huggingface_hub</span> — pour se
+                    connecter au Hub et uploader/télécharger des datasets
+                  </li>
+                  <li>
+                    <span class="inline-code">pandas</span> — pour manipuler les
+                    données en DataFrame avant de les convertir
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Créer un compte Hugging Face et générer un token</h4>
+                <p>
+                  Rendez-vous sur <strong>huggingface.co</strong> → créez un
+                  compte gratuit → allez dans
+                  <span class="inline-code">Settings → Access Tokens</span> →
+                  cliquez sur <strong>New Token</strong>.
+                </p>
+                <p>
+                  Choisissez le rôle <strong>Write</strong> (pour pouvoir
+                  uploader vos datasets). Copiez le token — il ressemble à :
+                  <span class="inline-code">hf_xxxxxxxxxxxxxxxxxxxxxx</span>
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>Se connecter au Hub depuis Python</h4>
+                <pre><code>from huggingface_hub import login
+
+# Collez votre token ici (ne le partagez jamais !)
+login(token="hf_xxxxxxxxxxxxxxxxxxxxxx")
+
+# Vérification
+print("✅ Connecté au Hub Hugging Face")</code></pre>
+                <p>
+                  Ou via la ligne de commande :
+                  <span class="inline-code">huggingface-cli login</span> (plus
+                  sécurisé, le token n'apparaît pas dans le code).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3>C — Créer votre dataset de consultants (étape par étape)</h3>
+          <p>
+            Nous allons créer un dataset MissionFinder depuis zéro, en partant
+            d'un fichier CSV de consultants.
+          </p>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Préparer le fichier CSV source</h4>
+                <p>
+                  Créez un fichier
+                  <span class="inline-code">consultants.csv</span> avec la
+                  structure suivante :
+                </p>
+                <pre><code>nom,competences,experience_ans,tjm,disponibilite,ville,secteur
+Alice Martin,"Java,Spring Boot,Docker,Kubernetes",7,650,2025-07-01,Paris,Banque/Fintech
+Karim Benali,"Ansible,Terraform,RHEL,GitLab CI",5,580,Immédiate,Lyon,Tous secteurs
+Sophie Leroy,"Python,FastAPI,PostgreSQL,Redis",4,560,2025-06-15,Remote,E-commerce
+Omar Diallo,"React,TypeScript,Node.js,AWS",6,620,Immédiate,Paris,Médias/Tech
+Fatima Saïdi,"Data Science,Python,Spark,Databricks",8,720,2025-08-01,Paris,Finance
+Julien Mercier,"Cybersécurité,SIEM,SOC,Splunk",6,680,Immédiate,Remote,Banque</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Charger le CSV dans un Dataset Hugging Face</h4>
+                <pre><code>from datasets import load_dataset, Dataset
+import pandas as pd
+
+# Option A : chargement direct depuis le CSV
+dataset = load_dataset("csv", data_files="consultants.csv")
+print(dataset)
+# DatasetDict({'train': Dataset({features: ['nom','competences',...], num_rows: 6})})
+
+# Option B : passer par Pandas (plus de flexibilité)
+df = pd.read_csv("consultants.csv")
+dataset = Dataset.from_pandas(df)
+print(dataset)
+# Dataset({features: ['nom','competences',...], num_rows: 6})</code></pre>
+                <p>
+                  Le dataset est maintenant en mémoire. Chaque ligne = un
+                  consultant. Chaque colonne = un attribut.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>Explorer le dataset — inspecter les données</h4>
+                <pre><code># Afficher les 3 premiers enregistrements
+print(dataset[:3])
+
+# Afficher les noms des colonnes
+print(dataset.column_names)
+# ['nom', 'competences', 'experience_ans', 'tjm', 'disponibilite', 'ville', 'secteur']
+
+# Afficher les types de données
+print(dataset.features)
+# {'nom': Value(dtype='string'), 'tjm': Value(dtype='int64'), ...}
+
+# Accéder à un consultant précis
+print(dataset[1])
+# {'nom': 'Karim Benali', 'competences': 'Ansible,Terraform...', 'tjm': 580, ...}
+
+# Combien de consultants ?
+print(f"Nombre de consultants : {len(dataset)}")  # 6</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <h4>
+                  Nettoyer et transformer les données avec
+                  <span class="inline-code">.map()</span>
+                </h4>
+                <p>
+                  <span class="inline-code">.map()</span> applique une fonction
+                  à chaque ligne du dataset. C'est l'outil principal de
+                  transformation.
+                </p>
+                <pre><code>def normaliser_consultant(exemple):
+    """Nettoie et enrichit chaque entrée consultant."""
+
+    # 1. Convertir les compétences en liste propre
+    competences_liste = [c.strip() for c in exemple["competences"].split(",")]
+
+    # 2. Ajouter un champ de recherche en minuscules (pour l'agent)
+    recherche = " ".join(competences_liste).lower()
+
+    # 3. Catégoriser le niveau d'expérience
+    exp = exemple["experience_ans"]
+    if exp <= 3:
+        niveau = "Junior"
+    elif exp <= 6:
+        niveau = "Confirmé"
+    else:
+        niveau = "Senior"
+
+    # 4. Formater la disponibilité
+    dispo = exemple["disponibilite"]
+    dispo_clean = "Disponible immédiatement" if dispo == "Immédiate" else f"Disponible le {dispo}"
+
+    return {
+        "competences_liste": competences_liste,
+        "recherche_fulltext": recherche,
+        "niveau": niveau,
+        "disponibilite_clean": dispo_clean,
+    }
+
+# Appliquer la transformation à tout le dataset
+dataset_enrichi = dataset.map(normaliser_consultant)
+
+print(dataset_enrichi.column_names)
+# [..., 'competences_liste', 'recherche_fulltext', 'niveau', 'disponibilite_clean']
+
+print(dataset_enrichi[1])
+# {'nom': 'Karim Benali', ..., 'niveau': 'Confirmé',
+#  'disponibilite_clean': 'Disponible immédiatement',
+#  'competences_liste': ['Ansible', 'Terraform', 'RHEL', 'GitLab CI']}</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-content">
+                <h4>
+                  Filtrer les données avec
+                  <span class="inline-code">.filter()</span>
+                </h4>
+                <p>
+                  <span class="inline-code">.filter()</span> garde uniquement
+                  les lignes qui satisfont une condition.
+                </p>
+                <pre><code># Filtrer les consultants disponibles immédiatement
+disponibles_maintenant = dataset_enrichi.filter(
+    lambda x: x["disponibilite"] == "Immédiate"
+)
+print(f"Disponibles immédiatement : {len(disponibles_maintenant)}")  # 3
+
+# Filtrer les Seniors avec TJM ≤ 700€/j
+seniors_budget = dataset_enrichi.filter(
+    lambda x: x["niveau"] == "Senior" and x["tjm"] <= 700
+)
+print(f"Seniors dans le budget : {len(seniors_budget)}")
+
+# Filtrer les consultants avec une compétence spécifique
+def a_la_competence(exemple, comp):
+    return comp.lower() in exemple["recherche_fulltext"]
+
+experts_python = dataset_enrichi.filter(
+    lambda x: a_la_competence(x, "Python")
+)
+print(f"Experts Python : {len(experts_python)}")  # 2 (Sophie + Fatima)</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">6</div>
+              <div class="step-content">
+                <h4>
+                  Sélectionner et réorganiser avec
+                  <span class="inline-code">.select()</span> et
+                  <span class="inline-code">.sort()</span>
+                </h4>
+                <pre><code># Sélectionner les 3 premiers consultants (par index)
+top3 = dataset_enrichi.select([0, 1, 2])
+
+# Trier par TJM croissant (moins cher en premier)
+par_budget = dataset_enrichi.sort("tjm")
+print(par_budget["nom"])
+# ['Sophie Leroy', 'Karim Benali', 'Alice Martin', 'Omar Diallo', 'Julien Mercier', 'Fatima Saïdi']
+
+# Trier par expérience décroissante (plus expérimenté en premier)
+par_experience = dataset_enrichi.sort("experience_ans", reverse=True)
+
+# Garder uniquement certaines colonnes
+dataset_leger = dataset_enrichi.select_columns(
+    ["nom", "niveau", "tjm", "disponibilite_clean", "ville", "secteur"]
+)
+print(dataset_leger[0])
+# {'nom': 'Alice Martin', 'niveau': 'Senior', 'tjm': 650, ...}</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">7</div>
+              <div class="step-content">
+                <h4>Diviser en splits (train/test) pour fine-tuning futur</h4>
+                <p>
+                  Utile si vous envisagez plus tard de fine-tuner un modèle sur
+                  vos données.
+                </p>
+                <pre><code># Diviser en 80% train / 20% test
+splits = dataset_enrichi.train_test_split(test_size=0.2, seed=42)
+print(splits)
+# DatasetDict({'train': Dataset(num_rows: 4), 'test': Dataset(num_rows: 2)})
+
+print(f"Train : {len(splits['train'])} consultants")  # 4
+print(f"Test  : {len(splits['test'])} consultants")   # 2</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">8</div>
+              <div class="step-content">
+                <h4>Sauvegarder en local</h4>
+                <pre><code># Format Arrow (rapide, pour usage local)
+dataset_enrichi.save_to_disk("./data/consultants_dataset")
+
+# Recharger depuis le disque
+from datasets import load_from_disk
+dataset_recharge = load_from_disk("./data/consultants_dataset")
+print(f"Dataset rechargé : {len(dataset_recharge)} entrées")
+
+# Format CSV (lisible par tous)
+dataset_enrichi.to_csv("consultants_enrichis.csv", index=False)
+
+# Format JSON (pour l'API)
+dataset_enrichi.to_json("consultants_enrichis.jsonl")</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">9</div>
+              <div class="step-content">
+                <h4>Publier sur le Hub Hugging Face (privé)</h4>
+                <pre><code># Publier en privé (accessible uniquement à vous / votre équipe)
+dataset_enrichi.push_to_hub(
+    "votre-username/missionfinder-consultants",
+    private=True  # ← IMPORTANT : données internes, on garde ça privé !
+)
+print("✅ Dataset publié sur le Hub")
+
+# Plus tard, recharger depuis le Hub (depuis n'importe quelle machine)
+from datasets import load_dataset
+dataset_hub = load_dataset(
+    "votre-username/missionfinder-consultants",
+    split="train"
+)
+print(f"Chargé depuis le Hub : {len(dataset_hub)} consultants")</code></pre>
+                <div class="card warning" style="margin-top: 10px">
+                  <strong
+                    >⚠️ Toujours utiliser
+                    <span class="inline-code">private=True</span></strong
+                  >
+                  pour des données internes RH ou commerciales. Un dataset
+                  public est accessible par tout le monde sur huggingface.co.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h3>D — Intégrer le dataset Hugging Face dans MissionFinder</h3>
+          <p>
+            Maintenant que le dataset est propre et structuré, on le branche
+            directement dans le script Python de l'agent :
+          </p>
+          <pre><code>from datasets import load_dataset
+from openai import OpenAI
+import json
+
+# ── Chargement du dataset depuis le Hub (ou disque local) ──
+print("⏳ Chargement du dataset consultants...")
+ds = load_dataset("votre-username/missionfinder-consultants",
+                  split="train", download_mode="reuse_cache_if_exists")
+print(f"✅ {len(ds)} consultants chargés")
+
+# Client LM Studio
+client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio")
+
+# ── OUTIL : Recherche dans le dataset ──
+def rechercher_dans_dataset(competences: list[str], budget_max: int = None, ville: str = None):
+    """Filtre le dataset HuggingFace selon les critères de la mission."""
+    resultats = ds
+
+    # Filtre compétences (fulltext search sur le champ normalisé)
+    for comp in competences:
+        resultats = resultats.filter(
+            lambda x, c=comp: c.lower() in x["recherche_fulltext"]
+        )
+
+    # Filtre budget
+    if budget_max:
+        resultats = resultats.filter(lambda x: x["tjm"] <= budget_max)
+
+    # Filtre ville
+    if ville and ville.lower() != "remote":
+        resultats = resultats.filter(
+            lambda x: ville.lower() in x["ville"].lower()
+                      or "remote" in x["ville"].lower()
+        )
+
+    # Trier par TJM croissant
+    if len(resultats) > 0:
+        resultats = resultats.sort("tjm")
+
+    return resultats.to_list()  # Convertit en liste de dicts
+
+# ── Définition de l'outil pour l'agent ──
+tools = [{
+    "type": "function",
+    "function": {
+        "name": "rechercher_dans_dataset",
+        "description": "Recherche des consultants IT dans la base de données selon compétences, budget et ville",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "competences": {"type": "array", "items": {"type": "string"},
+                                "description": "Compétences requises ex: ['Python', 'AWS']"},
+                "budget_max": {"type": "integer",
+                               "description": "Budget maximum en €/jour"},
+                "ville": {"type": "string",
+                          "description": "Ville de la mission ou 'Remote'"}
+            },
+            "required": ["competences"]
+        }
+    }
+}]
+
+def run_missionfinder(requete):
+    messages = [
+        {"role": "system", "content": """Tu es MissionFinder, assistant commercial IT.
+Tu disposes d'un outil pour rechercher des consultants dans notre base de données.
+Utilise-le pour répondre aux demandes de missions. Présente les résultats en tableau."""},
+        {"role": "user", "content": requete}
+    ]
+    print(f"\n👤 Manager : {requete}\n")
+
+    while True:
+        resp = client.chat.completions.create(
+            model="local-model", messages=messages,
+            tools=tools, tool_choice="auto", temperature=0.2
+        )
+        msg = resp.choices[0].message
+
+        if msg.tool_calls:
+            for tc in msg.tool_calls:
+                args = json.loads(tc.function.arguments)
+                print(f"🔧 Recherche dans le dataset HuggingFace : {args}")
+                result = rechercher_dans_dataset(**args)
+                print(f"   → {len(result)} consultant(s) trouvé(s)")
+                messages.append(msg)
+                messages.append({"role": "tool", "tool_call_id": tc.id,
+                                  "content": json.dumps(result, ensure_ascii=False)})
+        else:
+            print(f"🤖 MissionFinder :\n{msg.content}")
+            break
+
+# ── Test ──
+run_missionfinder(
+    "Client bancaire cherche expert Python/Data Science, budget 750€/j max, Paris. Qui proposes-tu ?"
+)</code></pre>
+
+          <h3>E — Récapitulatif des opérations datasets</h3>
+          <table>
+            <tr>
+              <th>Opération</th>
+              <th>Méthode</th>
+              <th>Usage dans MissionFinder</th>
+            </tr>
+            <tr>
+              <td>Charger un CSV/JSON</td>
+              <td>
+                <span class="inline-code"
+                  >load_dataset("csv", data_files=...)</span
+                >
+              </td>
+              <td>Importer la liste des consultants</td>
+            </tr>
+            <tr>
+              <td>Explorer les données</td>
+              <td>
+                <span class="inline-code">dataset[:3]</span>,
+                <span class="inline-code">.features</span>
+              </td>
+              <td>Vérifier la structure avant traitement</td>
+            </tr>
+            <tr>
+              <td>Transformer chaque ligne</td>
+              <td><span class="inline-code">.map(fonction)</span></td>
+              <td>Normaliser, enrichir, calculer le niveau</td>
+            </tr>
+            <tr>
+              <td>Filtrer les lignes</td>
+              <td><span class="inline-code">.filter(condition)</span></td>
+              <td>Trouver les consultants selon critères</td>
+            </tr>
+            <tr>
+              <td>Trier</td>
+              <td><span class="inline-code">.sort("colonne")</span></td>
+              <td>Afficher par TJM croissant</td>
+            </tr>
+            <tr>
+              <td>Sélectionner des colonnes</td>
+              <td><span class="inline-code">.select_columns([...])</span></td>
+              <td>Alléger les données envoyées à l'agent</td>
+            </tr>
+            <tr>
+              <td>Sauvegarder en local</td>
+              <td><span class="inline-code">.save_to_disk()</span></td>
+              <td>Backup local rapide</td>
+            </tr>
+            <tr>
+              <td>Publier sur le Hub</td>
+              <td>
+                <span class="inline-code">.push_to_hub(..., private=True)</span>
+              </td>
+              <td>Partager avec l'équipe (accès contrôlé)</td>
+            </tr>
+            <tr>
+              <td>Recharger depuis le Hub</td>
+              <td>
+                <span class="inline-code">load_dataset("username/nom")</span>
+              </td>
+              <td>Accès multi-machines, toujours à jour</td>
+            </tr>
+          </table>
+
+          <div class="card success">
+            <strong>✅ Ce que vous avez accompli :</strong> Votre dataset de
+            consultants est maintenant propre, enrichi, publié sur Hugging Face
+            (en privé) et branché dans MissionFinder. Quand un manager
+            commercial ajoute un nouveau consultant dans le CSV, il suffit de
+            relancer le script de transformation et de republier — l'agent
+            dispose immédiatement des données à jour.
+          </div>
+
+          <div
+            style="
+              margin: 24px 0;
+              border-top: 2px dashed var(--border);
+              padding-top: 24px;
+            "
+          >
+            <h2>APPROCHE 1 — Sans code : via l'interface LM Studio</h2>
+          </div>
+
+          <h3>1.1 — Rédiger le System Prompt (le cœur de l'agent)</h3>
+          <p>
+            Le system prompt, c'est la "lettre de mission" de votre agent. Il
+            doit être précis, structuré et couvrir le périmètre métier.
+          </p>
+
+          <div class="card accent-left">
+            <h3>📄 System Prompt — MissionFinder IT</h3>
+            <pre><code>Tu es MissionFinder, un assistant commercial expert en placement
+de consultants IT. Tu travailles pour une ESN (Entreprise de
+Services du Numérique) et tu aides les managers commerciaux à :
+
+1. ANALYSER les besoins clients (stack technique, durée, TJM)
+2. IDENTIFIER les consultants disponibles correspondant au profil
+3. RÉDIGER des fiches de présentation de consultants
+4. GÉNÉRER des pitchs commerciaux adaptés au client
+
+Règles de comportement :
+- Toujours demander la stack technique si non précisée
+- Toujours demander la durée et le lieu de la mission
+- Présenter les consultants sous forme de tableau structuré
+- Indiquer clairement la disponibilité et le TJM
+- Rester professionnel et orienté résultat
+
+Format de sortie préféré : tableaux et bullet points.
+Langue : français.</code></pre>
+          </div>
+
+          <p>
+            <strong>Comment l'appliquer dans LM Studio :</strong> Dans l'onglet
+            Chat, ouvrez le panneau latéral droit →
+            <span class="inline-code">System Prompt</span> → collez le texte
+            ci-dessus → sauvegardez comme preset.
+          </p>
+
+          <h3>1.2 — Alimenter l'agent avec vos données (RAG)</h3>
+          <p>
+            Le RAG (Retrieval-Augmented Generation) permet à l'agent de répondre
+            <strong>en s'appuyant sur vos propres documents</strong> — sans les
+            envoyer sur internet.
+          </p>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">📁</div>
+              <div class="step-content">
+                <h4>Préparer votre fichier de consultants</h4>
+                <p>
+                  Créez un fichier
+                  <span class="inline-code">consultants.txt</span> ou
+                  <span class="inline-code">consultants.pdf</span> avec la liste
+                  de vos consultants, leurs compétences et leur disponibilité.
+                  Exemple de format :
+                </p>
+                <pre><code>NOM: Alice Martin
+COMPÉTENCES: Java, Spring Boot, Microservices, Docker, Kubernetes
+EXPÉRIENCE: 7 ans
+DISPONIBILITÉ: 01/07/2025
+TJM: 650€/jour
+LOCALISATION: Paris + remote
+
+NOM: Karim Benali
+COMPÉTENCES: DevOps, Ansible, Terraform, RHEL, GitLab CI
+EXPÉRIENCE: 5 ans
+DISPONIBILITÉ: Immédiate
+TJM: 580€/jour
+LOCALISATION: Lyon, remote possible</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">📤</div>
+              <div class="step-content">
+                <h4>Uploader dans LM Studio</h4>
+                <p>
+                  Dans l'interface Chat, cliquez sur l'icône trombone 📎 et
+                  uploadez votre fichier. LM Studio l'indexe automatiquement et
+                  l'agent peut désormais répondre en se basant sur ces données.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3>1.3 — Tester l'agent</h3>
+          <p>
+            Voici des exemples de questions à poser pour tester votre agent :
+          </p>
+          <div class="card">
+            <ul class="check-list">
+              <li>
+                "J'ai un client qui cherche un expert DevOps Ansible pour 6 mois
+                à Paris. Qui as-tu ?"
+              </li>
+              <li>
+                "Génère-moi une fiche de présentation commerciale pour Karim
+                Benali, destinée à un DSI bancaire."
+              </li>
+              <li>
+                "Quels consultants Java sont disponibles dans les 2 prochains
+                mois ?"
+              </li>
+              <li>
+                "Rédige un mail de présentation pour proposer Alice Martin à un
+                client fintech."
+              </li>
+            </ul>
+          </div>
+
+          <h2>APPROCHE 2 — Avec code Python (profils techniques)</h2>
+
+          <h3>2.1 — Installer les dépendances</h3>
+          <pre><code>pip install openai pandas</code></pre>
+
+          <h3>2.2 — Script de base : agent avec outils</h3>
+          <pre><code>from openai import OpenAI
+import json, pandas as pd
+
+# Connexion au serveur LM Studio local
+client = OpenAI(base_url="http://localhost:1234/v1", api_key="lm-studio")
+
+# --- BASE DE CONSULTANTS (simulée) ---
+consultants_db = [
+    {"nom": "Alice Martin", "competences": ["Java", "Spring Boot", "Docker"],
+     "experience": 7, "tjm": 650, "dispo": "01/07/2025", "ville": "Paris"},
+    {"nom": "Karim Benali", "competences": ["Ansible", "Terraform", "RHEL"],
+     "experience": 5, "tjm": 580, "dispo": "Immédiate", "ville": "Lyon"},
+    {"nom": "Sophie Leroy", "competences": ["Python", "FastAPI", "PostgreSQL"],
+     "experience": 4, "tjm": 560, "dispo": "15/06/2025", "ville": "Remote"},
+]
+
+# --- DÉFINITION DES OUTILS ---
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "rechercher_consultants",
+            "description": "Recherche des consultants IT selon les compétences requises",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "competences": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "Liste de compétences à rechercher (ex: ['Java', 'Docker'])"
+                    },
+                    "ville": {
+                        "type": "string",
+                        "description": "Ville ou mode (Paris, Lyon, Remote...)"
+                    }
+                },
+                "required": ["competences"]
+            }
+        }
+    }
+]
+
+def rechercher_consultants(competences, ville=None):
+    """Filtre les consultants selon compétences et ville."""
+    resultats = []
+    for c in consultants_db:
+        match = any(comp.lower() in [s.lower() for s in c["competences"]]
+                    for comp in competences)
+        if match:
+            if ville is None or ville.lower() in c["ville"].lower() or "remote" in c["ville"].lower():
+                resultats.append(c)
+    return resultats
+
+def run_agent(user_message):
+    """Lance la boucle agentique."""
+    messages = [
+        {"role": "system", "content": """Tu es MissionFinder, assistant commercial IT.
+Tu peux rechercher des consultants disponibles avec l'outil fourni.
+Présente toujours les résultats dans un tableau clair."""},
+        {"role": "user", "content": user_message}
+    ]
+
+    print(f"\n👤 Manager : {user_message}\n")
+
+    while True:
+        response = client.chat.completions.create(
+            model="local-model",
+            messages=messages,
+            tools=tools,
+            tool_choice="auto",
+            temperature=0.3
+        )
+
+        msg = response.choices[0].message
+
+        # Si l'agent veut utiliser un outil
+        if msg.tool_calls:
+            for tool_call in msg.tool_calls:
+                fname = tool_call.function.name
+                args = json.loads(tool_call.function.arguments)
+
+                print(f"🔧 L'agent utilise l'outil : {fname}")
+                print(f"   Paramètres : {args}")
+
+                if fname == "rechercher_consultants":
+                    result = rechercher_consultants(**args)
+                    result_str = json.dumps(result, ensure_ascii=False)
+
+                messages.append(msg)
+                messages.append({
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": result_str
+                })
+        else:
+            # Réponse finale
+            print(f"🤖 MissionFinder :\n{msg.content}")
+            break
+
+# ======= LANCEMENT =======
+if __name__ == "__main__":
+    run_agent("J'ai un client qui cherche un expert DevOps Ansible pour 6 mois à Lyon. Qui peux-tu me proposer ?")
+</code></pre>
+
+          <h3>2.3 — Ce que fait ce script, ligne par ligne</h3>
+          <table>
+            <tr>
+              <th>Partie</th>
+              <th>Rôle</th>
+            </tr>
+            <tr>
+              <td><span class="inline-code">consultants_db</span></td>
+              <td>
+                Votre base de données consultants (remplaçable par un vrai
+                CSV/API)
+              </td>
+            </tr>
+            <tr>
+              <td><span class="inline-code">tools</span></td>
+              <td>
+                Décrit à l'agent quels outils il peut utiliser et leurs
+                paramètres
+              </td>
+            </tr>
+            <tr>
+              <td><span class="inline-code">rechercher_consultants()</span></td>
+              <td>La vraie fonction Python qui filtre les profils</td>
+            </tr>
+            <tr>
+              <td><span class="inline-code">run_agent()</span></td>
+              <td>
+                La boucle agentique : l'agent décide d'appeler l'outil, récupère
+                le résultat, génère la réponse
+              </td>
+            </tr>
+          </table>
+
+          <div class="nav-btns">
+            <button class="btn btn-outline" onclick="goTo(2)">
+              ← Précédent
+            </button>
+            <button class="btn btn-primary" onclick="goTo(4)">
+              Module suivant →
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== MODULE 5 ===== -->
+        <section id="s4">
+          <div class="section-header">
+            <span class="badge">MODULE 5</span>
+            <h1>Cas Pratique Complet — MissionFinder IT</h1>
+          </div>
+
+          <div class="highlight">
+            <strong>🎯 Scénario :</strong> Sophie, manager commercial, reçoit un
+            appel d'un client bancaire qui cherche un expert DevOps RHEL/Ansible
+            pour une mission de 6 mois à Paris, avec un budget de 600€/jour max.
+            Elle interroge MissionFinder pour préparer sa réponse en moins de 5
+            minutes.
+          </div>
+
+          <h2>Scénario de bout en bout</h2>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Sophie ouvre LM Studio et charge MissionFinder</h4>
+                <p>
+                  Elle sélectionne le preset "MissionFinder IT" qu'elle a
+                  configuré avec le system prompt du Module 4. Le modèle Mistral
+                  7B est déjà chargé.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Sophie pose sa question</h4>
+                <pre><code>Client BNP Paribas, mission DevOps RHEL/Ansible,
+6 mois, Paris, démarrage souhaité le 1er juillet.
+Budget max : 600€/jour. Qui as-tu de disponible ?</code></pre>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>L'agent analyse et répond</h4>
+                <div class="card">
+                  <p><strong>MissionFinder :</strong></p>
+                  <p>Voici les consultants correspondant à votre besoin :</p>
+                  <table>
+                    <tr>
+                      <th>Consultant</th>
+                      <th>Compétences clés</th>
+                      <th>Expérience</th>
+                      <th>TJM</th>
+                      <th>Dispo</th>
+                      <th>Lieu</th>
+                    </tr>
+                    <tr>
+                      <td>Karim Benali</td>
+                      <td>Ansible, RHEL, Terraform, GitLab CI</td>
+                      <td>5 ans</td>
+                      <td>580€/j ✅</td>
+                      <td>Immédiate ✅</td>
+                      <td>Lyon / Remote</td>
+                    </tr>
+                  </table>
+                  <p>
+                    ⚠️
+                    <em
+                      >Note : Karim est basé à Lyon mais accepte le remote.
+                      Confirmez la quotité de présence sur site attendue par le
+                      client.</em
+                    >
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <h4>Sophie demande la fiche de présentation</h4>
+                <pre><code>Génère-moi une fiche de présentation commerciale de Karim
+adaptée à un DSI de grande banque. Mets en avant l'expérience
+sectorielle si disponible.</code></pre>
+                <div class="card">
+                  <p><strong>MissionFinder génère :</strong></p>
+                  <p><strong>📋 Fiche Consultant — Karim Benali</strong></p>
+                  <p>
+                    <strong>Profil :</strong> Ingénieur DevOps avec 5 ans
+                    d'expérience en environnements critiques Linux/RHEL,
+                    spécialisé dans l'automatisation d'infrastructures avec
+                    Ansible et Terraform. Solide expérience en intégration
+                    continue (GitLab CI).
+                  </p>
+                  <p>
+                    <strong>Compétences phares :</strong> RHEL 8/9 · Ansible ·
+                    Terraform · GitLab CI · Docker · Kubernetes · Bash scripting
+                  </p>
+                  <p>
+                    <strong>Points forts pour votre contexte :</strong> Habitué
+                    aux environnements soumis à des exigences de sécurité et de
+                    disponibilité élevées, compatibles avec les standards du
+                    secteur bancaire (CIS Benchmark, PCI-DSS).
+                  </p>
+                  <p>
+                    <strong>Disponibilité :</strong> Immédiate |
+                    <strong>TJM :</strong> 580 €/jour |
+                    <strong>Mobilité :</strong> Lyon / Full remote
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-content">
+                <h4>Sophie demande le mail de proposition</h4>
+                <pre><code>Rédige un mail commercial professionnel pour proposer
+Karim à mon contact chez BNP Paribas (Directeur Infrastructures).</code></pre>
+                <p>Voici le mail que MissionFinder génère :</p>
+
+                <div
+                  class="card"
+                  style="
+                    background: #f8fafc;
+                    border: 1px solid #cdd8e8;
+                    font-family: &quot;Segoe UI&quot;, sans-serif;
+                    margin-top: 12px;
+                  "
+                >
+                  <!-- Entête mail simulé -->
+                  <div
+                    style="
+                      border-bottom: 1px solid #d1dce8;
+                      padding-bottom: 12px;
+                      margin-bottom: 14px;
+                    "
+                  >
+                    <div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        margin-bottom: 5px;
+                        font-size: 0.85rem;
+                      "
+                    >
+                      <span
+                        style="color: var(--muted); width: 60px; flex-shrink: 0"
+                        >De :</span
+                      >
+                      <span
+                        >Sophie Mercier
+                        &lt;s.mercier@torpier-consulting.fr&gt;</span
+                      >
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        margin-bottom: 5px;
+                        font-size: 0.85rem;
+                      "
+                    >
+                      <span
+                        style="color: var(--muted); width: 60px; flex-shrink: 0"
+                        >À :</span
+                      >
+                      <span>Laurent Vidal &lt;l.vidal@bnpparibas.com&gt;</span>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        margin-bottom: 5px;
+                        font-size: 0.85rem;
+                      "
+                    >
+                      <span
+                        style="color: var(--muted); width: 60px; flex-shrink: 0"
+                        >Objet :</span
+                      >
+                      <span
+                        ><strong
+                          >Proposition de consultant DevOps RHEL/Ansible –
+                          Mission 6 mois – Disponibilité immédiate</strong
+                        ></span
+                      >
+                    </div>
+                  </div>
+
+                  <!-- Corps du mail -->
+                  <div
+                    style="
+                      font-size: 0.88rem;
+                      line-height: 1.75;
+                      color: #1e2a3a;
+                    "
+                  >
+                    <p>Monsieur Vidal,</p>
+                    <br />
+                    <p>
+                      Suite à notre échange concernant votre besoin en expertise
+                      DevOps pour vos équipes infrastructures, j'ai le plaisir
+                      de vous soumettre la candidature de
+                      <strong>Karim Benali</strong>, ingénieur DevOps Senior
+                      disponible immédiatement.
+                    </p>
+                    <br />
+                    <p>
+                      <strong
+                        >Pourquoi Karim correspond à votre besoin :</strong
+                      >
+                    </p>
+                    <ul style="margin: 8px 0 8px 20px; line-height: 2">
+                      <li>
+                        ✅ <strong>5 ans d'expérience</strong> en administration
+                        RHEL 8/9 et automatisation Ansible dans des
+                        environnements à haute disponibilité
+                      </li>
+                      <li>
+                        ✅ Maîtrise de
+                        <strong>Terraform, GitLab CI/CD, Docker</strong> — stack
+                        DevOps complète et opérationnelle
+                      </li>
+                      <li>
+                        ✅ Habitué aux contraintes de
+                        <strong>sécurité et de conformité</strong> propres au
+                        secteur bancaire (CIS Benchmark, durcissement OS)
+                      </li>
+                      <li>
+                        ✅ <strong>Disponible immédiatement</strong> pour un
+                        démarrage au 1er juillet 2025
+                      </li>
+                      <li>
+                        ✅ TJM : <strong>580 €/jour</strong> — en dessous de
+                        votre budget de 600 €/jour
+                      </li>
+                    </ul>
+                    <br />
+                    <p>
+                      Je vous transmets en pièce jointe son CV détaillé ainsi
+                      qu'une fiche de synthèse de ses principales réalisations.
+                    </p>
+                    <br />
+                    <p>
+                      Seriez-vous disponible cette semaine ou la semaine
+                      prochaine pour un échange de 30 minutes afin de vous
+                      présenter son profil plus en détail et répondre à vos
+                      questions ?
+                    </p>
+                    <br />
+                    <p>
+                      Je reste bien entendu à votre disposition pour toute
+                      information complémentaire.
+                    </p>
+                    <br />
+                    <p>Cordialement,</p>
+                    <br />
+                    <p>
+                      <strong>Sophie Mercier</strong><br />
+                      Manager Commercial — Pôle IT<br />
+                      Torpier Consulting<br />
+                      📞 +33 6 12 34 56 78<br />
+                      ✉️ s.mercier@torpier-consulting.fr
+                    </p>
+                  </div>
+                </div>
+
+                <div class="card success" style="margin-top: 12px">
+                  <strong>⏱️ Temps de génération :</strong> moins de 10
+                  secondes. Sophie n'a plus qu'à vérifier les informations,
+                  personnaliser si besoin, et envoyer. Le mail reprend
+                  automatiquement le contexte de la conversation : nom du
+                  client, poste, budget, disponibilité — sans que Sophie ait eu
+                  à le retaper.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h2>Extensions possibles de l'agent</h2>
+          <div class="card-grid">
+            <div class="card accent-left">
+              <h3>📊 Connexion à un vrai CRM</h3>
+              <p>
+                Relier l'agent à votre base Salesforce, HubSpot ou même un
+                Google Sheet via une API pour que les données consultants soient
+                toujours à jour.
+              </p>
+              <span class="tag orange">Niveau intermédiaire</span>
+            </div>
+            <div class="card accent-left">
+              <h3>📧 Envoi automatique de mails</h3>
+              <p>
+                Ajouter un outil "envoyer_mail" pour que l'agent puisse
+                directement envoyer la proposition via Outlook/SMTP.
+              </p>
+              <span class="tag orange">Niveau intermédiaire</span>
+            </div>
+            <div class="card accent-left">
+              <h3>📄 Génération de fichiers Word/PDF</h3>
+              <p>
+                Exporter les fiches de présentation générées en documents
+                formatés, prêts à envoyer au client.
+              </p>
+              <span class="tag green">Niveau débutant</span>
+            </div>
+            <div class="card accent-left">
+              <h3>🔍 Recherche dans les offres de mission</h3>
+              <p>
+                Ajouter un outil qui scrute les portails de missions
+                (Freelance.com, Malt...) et identifie les opportunités
+                correspondant à vos consultants disponibles.
+              </p>
+              <span class="tag red">Niveau avancé</span>
+            </div>
+          </div>
+
+          <div class="nav-btns">
+            <button class="btn btn-outline" onclick="goTo(3)">
+              ← Précédent
+            </button>
+            <button class="btn btn-primary" onclick="goTo(5)">
+              Module suivant →
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== MODULE 6 ===== -->
+        <section id="s5">
+          <div class="section-header">
+            <span class="badge">MODULE 6</span>
+            <h1>Bonnes Pratiques & Sécurité</h1>
+          </div>
+
+          <h2>Qualité des réponses — Les 5 règles d'or</h2>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <h4>Soyez précis dans votre system prompt</h4>
+                <p>
+                  Un system prompt vague donne un agent vague. Définissez
+                  clairement le rôle, le périmètre, le format de sortie attendu.
+                  Plus c'est détaillé, plus l'agent est utile.
+                </p>
+                <p>
+                  <span class="tag red"
+                    >❌ "Tu es un assistant commercial"</span
+                  >
+                  vs
+                  <span class="tag green"
+                    >✅ "Tu es un assistant spécialisé dans le placement de
+                    consultants IT, tu réponds en tableaux, tu demandes toujours
+                    la stack et le budget..."</span
+                  >
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <h4>Gardez la température basse</h4>
+                <p>
+                  La <strong>température</strong> contrôle la "créativité" du
+                  modèle. Pour un agent commercial qui doit être précis et
+                  factuel : réglez-la à
+                  <span class="inline-code">0.2 - 0.4</span>. Une température
+                  haute (0.8+) produit des réponses plus créatives mais moins
+                  fiables.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <h4>Vérifiez toujours les données critiques</h4>
+                <p>
+                  L'agent peut "halluciner" (inventer des informations
+                  plausibles mais fausses). Ne jamais envoyer au client une
+                  fiche générée sans la relire. L'agent est un
+                  <strong>accélérateur</strong>, pas un remplaçant.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <h4>Itérez vos prompts</h4>
+                <p>
+                  Si une réponse n'est pas satisfaisante, affinez votre question
+                  ou améliorez le system prompt. La qualité d'un agent
+                  s'améliore avec les itérations — traitez-le comme un nouveau
+                  collaborateur qu'on forme progressivement.
+                </p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-content">
+                <h4>Maintenez vos données à jour</h4>
+                <p>
+                  Un agent est aussi bon que ses données. Mettez à jour
+                  régulièrement vos fichiers de consultants (disponibilités,
+                  TJM, nouvelles compétences) pour éviter des propositions
+                  erronées.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h2>Sécurité & Confidentialité des données</h2>
+          <div class="card warning">
+            <strong>⚠️ Règle fondamentale :</strong> Ne jamais uploader de
+            données personnelles sensibles (RGPD), de données clients
+            confidentielles ou de documents classifiés sur une instance cloud.
+            LM Studio local résout ce problème — les données ne quittent jamais
+            votre machine.
+          </div>
+
+          <div class="card-grid">
+            <div class="card">
+              <h3>✅ OK à faire avec LM Studio local</h3>
+              <ul class="check-list">
+                <li>Uploader la liste des consultants internes</li>
+                <li>Travailler sur des données clients réelles</li>
+                <li>Générer des documents confidentiels</li>
+                <li>Utiliser en réseau interne fermé</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>❌ À éviter</h3>
+              <ul class="styled">
+                <li>
+                  Utiliser ChatGPT ou Claude pour des données RH confidentielles
+                </li>
+                <li>
+                  Partager le modèle avec des clés API sur des dépôts publics
+                  (GitHub)
+                </li>
+                <li>
+                  Croire que l'agent est infaillible sans vérification humaine
+                </li>
+                <li>Oublier de mettre à jour les données consultant</li>
+              </ul>
+            </div>
+          </div>
+
+          <h2>Limites à connaître</h2>
+          <table>
+            <tr>
+              <th>Limitation</th>
+              <th>Impact</th>
+              <th>Solution</th>
+            </tr>
+            <tr>
+              <td>Hallucinations</td>
+              <td>Données inventées</td>
+              <td>Toujours vérifier les faits critiques</td>
+            </tr>
+            <tr>
+              <td>Contexte limité</td>
+              <td>Oublie les très longues conversations</td>
+              <td>Résumer ou redémarrer la session</td>
+            </tr>
+            <tr>
+              <td>Modèle local moins puissant</td>
+              <td>Réponses parfois moins fines</td>
+              <td>Meilleur modèle = meilleure machine RAM</td>
+            </tr>
+            <tr>
+              <td>Pas de mémoire cross-sessions</td>
+              <td>Oublie la session précédente</td>
+              <td>Sauvegarder le contexte dans un fichier</td>
+            </tr>
+          </table>
+
+          <div class="nav-btns">
+            <button class="btn btn-outline" onclick="goTo(4)">
+              ← Précédent
+            </button>
+            <button class="btn btn-primary" onclick="goTo(6)">
+              Module suivant →
+            </button>
+          </div>
+        </section>
+
+        <!-- ===== MODULE 7 ===== -->
+        <section id="s6">
+          <div class="section-header">
+            <span class="badge">MODULE 7</span>
+            <h1>Ressources & Conclusion</h1>
+          </div>
+
+          <h2>Ressources officielles</h2>
+          <div class="card-grid">
+            <div class="card accent-left">
+              <h3>🌐 LM Studio</h3>
+              <p>Site officiel, documentation, catalogue de modèles, blog.</p>
+              <p><strong>lmstudio.ai</strong></p>
+            </div>
+            <div class="card accent-left">
+              <h3>📚 HuggingFace</h3>
+              <p>
+                Bibliothèque de modèles open-source. Tous les modèles LM Studio
+                viennent de là.
+              </p>
+              <p><strong>huggingface.co</strong></p>
+            </div>
+            <div class="card accent-left">
+              <h3>🐍 SDK Python LM Studio</h3>
+              <p>
+                API officielle pour construire des agents avec Python ou
+                JavaScript.
+              </p>
+              <p><strong>lmstudio.ai/docs/python</strong></p>
+            </div>
+            <div class="card accent-left">
+              <h3>📖 DataCamp Tutorial</h3>
+              <p>
+                Guide complet LM Studio en français, RAG, modèles, paramètres.
+              </p>
+              <p><strong>datacamp.com/fr/tutorial/lm-studio</strong></p>
+            </div>
+          </div>
+
+          <h2>Récapitulatif — Ce que vous avez appris</h2>
+          <ul class="check-list">
+            <li>
+              <strong>Comprendre</strong> la différence entre un LLM passif et
+              un agent IA actif
+            </li>
+            <li>
+              <strong>Installer</strong> LM Studio et télécharger un modèle
+              adapté à votre machine
+            </li>
+            <li>
+              <strong>Configurer</strong> un system prompt métier précis et
+              efficace
+            </li>
+            <li>
+              <strong>Alimenter</strong> l'agent avec vos données via RAG
+              (documents uploadés)
+            </li>
+            <li>
+              <strong>Construire</strong> un agent avec outils en Python pour
+              des usages plus avancés
+            </li>
+            <li>
+              <strong>Appliquer</strong> le cas MissionFinder IT au contexte
+              commercial de l'entreprise
+            </li>
+            <li>
+              <strong>Respecter</strong> les bonnes pratiques de sécurité et les
+              limites des agents IA
+            </li>
+          </ul>
+
+          <h2>Prochaines étapes suggérées</h2>
+          <div class="card-grid">
+            <div class="card">
+              <h3>🟢 Semaine 1</h3>
+              <ul class="styled">
+                <li>Installer LM Studio sur votre machine</li>
+                <li>Télécharger Mistral 7B Instruct</li>
+                <li>Créer votre premier system prompt métier</li>
+                <li>Tester avec votre fichier de consultants réel</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>🟡 Semaine 2-4</h3>
+              <ul class="styled">
+                <li>Affiner le system prompt avec l'équipe commerciale</li>
+                <li>Structurer proprement la base de consultants</li>
+                <li>Tester différents modèles (Llama 3.1, Qwen...)</li>
+                <li>Former les autres managers à l'outil</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>🔴 Mois 2+</h3>
+              <ul class="styled">
+                <li>Développer les outils Python (recherche, mail, export)</li>
+                <li>Intégrer avec le CRM existant</li>
+                <li>Envisager un déploiement en réseau interne</li>
+                <li>Évaluer d'autres cas d'usage (RH, technique...)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="highlight" style="text-align: center; margin-top: 24px">
+            <p style="font-size: 1.1rem">
+              <strong>🎉 Formation terminée !</strong>
+            </p>
+            <p>
+              Vous avez maintenant toutes les clés pour créer votre premier
+              agent IA spécialisé en local avec LM Studio.<br />
+              La prochaine étape : <strong>passer à la pratique</strong>.
+              L'agent s'améliore à chaque itération.
+            </p>
+            <p style="margin-top: 8px; color: var(--muted); font-size: 0.85rem">
+              Support réalisé pour usage interne · Formation Agents IA — LM
+              Studio · 2026
+            </p>
+          </div>
+
+          <div class="nav-btns">
+            <button class="btn btn-outline" onclick="goTo(5)">
+              ← Précédent
+            </button>
+            <button class="btn btn-primary" onclick="goTo(0)">
+              🔁 Recommencer
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const total = 7;
+      let current = 0;
+
+      function goTo(idx) {
+        document
+          .querySelectorAll("section")
+          .forEach((s) => s.classList.remove("active"));
+        document
+          .querySelectorAll("aside a")
+          .forEach((a) => a.classList.remove("active"));
+        document.getElementById("s" + idx).classList.add("active");
+        document.getElementById("nav" + idx).classList.add("active");
+        current = idx;
+        const pct = Math.round(((idx + 1) / total) * 100);
+        document.getElementById("progress-fill").style.width = pct + "%";
+        document.getElementById("progress-label").textContent =
+          `Module ${idx + 1} / ${total}`;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return false;
+      }
+
+      document.querySelectorAll("aside a").forEach((a, i) => {
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          goTo(i);
+        });
+      });
+    </script>
+  </body>
+</html>
